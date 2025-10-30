@@ -1,0 +1,99 @@
+import React, { useState } from "react";
+import "./App.css";
+import { Provider } from "./components/ui/provider";
+import { Header } from "./components/Header";
+import { WelcomeScreen } from "./components/screens/WelcomeScreen";
+import { AccessibilitySettingsScreen } from "./components/screens/AccessibilitySettingsScreen";
+import { CourseScreen } from "./components/screens/CourseScreen";
+import { QuizScreen } from "./components/screens/QuizScreen";
+import { Flex, Box } from "@chakra-ui/react";
+import { AccessibilityProvider } from "./context/AccessibilityContext";
+import { ThemeManager } from "./context/ThemeManager";
+import { FeedbackScreen } from "./components/screens/FeedbackScreen";
+
+function AppContent() {
+  const [screen, setScreen] = useState(1);
+  const [previousScreen, setPreviousScreen] = useState(null);
+  const [userName, setUserName] = useState("");
+
+  const handleNext = (name) => {
+    if (typeof name === "string" && name) {
+      setUserName(name);
+    }
+    setScreen((prevScreen) => prevScreen + 1);
+  };
+
+  const handleFinish = () => {
+    setScreen(1);
+    setUserName("");
+  };
+
+  const handleBack = () => {
+    if (previousScreen) {
+      setScreen(previousScreen);
+      setPreviousScreen(null);
+    } else {
+      setScreen((prevScreen) => Math.max(1, prevScreen - 1));
+    }
+  };
+
+  const navigateToAccessibility = () => {
+    setPreviousScreen(screen);
+    setScreen(2);
+  };
+
+  const renderScreen = () => {
+    switch (screen) {
+      case 1:
+        return <WelcomeScreen onNext={handleNext} />;
+      case 2:
+        return (
+          <AccessibilitySettingsScreen onNext={handleNext} onBack={handleBack} />
+        );
+      case 3:
+        return <CourseScreen onNext={handleNext} onBack={handleBack} onNavigateToAccessibility={navigateToAccessibility} />;
+      case 4:
+        return (
+          <QuizScreen
+            userName={userName}
+            onNavigateToAccessibility={navigateToAccessibility}
+            onNext={handleNext}
+          />
+        );
+      case 5:
+        return <FeedbackScreen onFinish={handleFinish} />;
+      default:
+        return <WelcomeScreen onNext={handleNext} />;
+    }
+  };
+
+  return (
+    <Box className="App">
+      <Header />
+      <Flex
+        as="main"
+        flex="1"
+        direction="column"
+        justifyContent="center"
+        alignItems="center"
+        p={4}
+        width="100%"
+      >
+        {renderScreen()}
+      </Flex>
+    </Box>
+  );
+}
+
+function App() {
+  return (
+    <Provider>
+      <AccessibilityProvider>
+        <ThemeManager />
+        <AppContent />
+      </AccessibilityProvider>
+    </Provider>
+  );
+}
+
+export default App;
